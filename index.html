@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Juanma QRGen Pro - Generador de Códigos QR</title>
+    <meta name="description"
+        content="Crea códigos QR de alta calidad en segundos. Personaliza el tamaño, descarga en PNG o SVG, y comparte fácilmente.">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- QR Code Styling Library -->
+    <script type="text/javascript" src="https://unpkg.com/qr-code-styling@1.5.0/lib/qr-code-styling.js"></script>
+    <style>
+        /* Variables*/
+        :root {
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --secondary: #8b5cf6;
+            --success: #10b981;
+            --text-dark: #1f2937;
+            --text-gray: #6b7280;
+            --bg-gradient-start: #f0f4ff;
+            --bg-gradient-end: #e6e9ff;
+            --white: #ffffff;
+            --shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --radius: 16px;
+            --transition: all 0.3s ease;
+        }
+
+        /* Reset & Base */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, var(--bg-gradient-start) 0%, var(--bg-gradient-end) 100%);
+            color: var(--text-dark);
+            min-height: 100vh;
+            line-height: 1.5;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem 1rem;
+        }
+
+        /* Layout */
+        .container {
+            width: 100%;
+            max-width: 900px;
+            background: var(--white);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 2.5rem;
+            margin-bottom: 2rem;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.02em;
+        }
+
+        .subtitle {
+            color: var(--text-gray);
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 0 auto 1.5rem;
+        }
+
+        .badge {
+            display: inline-block;
+            background: rgba(99, 102, 241, 0.1);
+            color: var(--primary);
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        /* Input Section */
+        .input-section {
+            margin-bottom: 2rem;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--text-dark);
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 1rem 1.25rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: var(--transition);
+            background: #f9fafb;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: var(--white);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+        }
+
+        /* Options Grid */
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .option-group h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Custom Radio Buttons */
+        .radio-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+
+        .radio-btn {
+            position: relative;
+        }
+
+        .radio-btn input {
+            position: absolute;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .radio-btn span {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.625rem 1.25rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-weight: 500;
+            color: var(--text-gray);
+            cursor: pointer;
+            transition: var(--transition);
+            user-select: none;
+        }
+
+        .radio-btn input:checked+span {
+            border-color: var(--primary);
+            color: var(--primary);
+            background: rgba(99, 102, 241, 0.05);
+            font-weight: 600;
+        }
+
+        .radio-btn span:hover {
+            border-color: #d1d5db;
+            transform: translateY(-2px);
+        }
+
+        /* Generate Button */
+        .btn-generate {
+            width: 100%;
+            padding: 1rem;
+            background: var(--primary);
+            color: var(--white);
+            border: none;
+            border-radius: 12px;
+            font-size: 1.125rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            box-shadow: 0 4px 6px -1px rgba(99, 102, 241, 0.4);
+            animation: pulse-border 2s infinite;
+        }
+
+        .btn-generate:hover {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn-generate:disabled {
+            background: #cbd5e1;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+            animation: none;
+        }
+
+        /* Result Section */
+        .result-section {
+            margin-top: 2.5rem;
+            padding-top: 2.5rem;
+            border-top: 2px dashed #e5e7eb;
+            display: none;
+            animation: slideUp 0.5s ease-out;
+            text-align: center;
+        }
+
+        .result-section.active {
+            display: block;
+        }
+
+        .qr-preview-container {
+            position: relative;
+            background: #f8fafc;
+            border-radius: var(--radius);
+            padding: 2rem;
+            display: inline-block;
+            margin-bottom: 2rem;
+            border: 1px solid #e2e8f0;
+            min-width: 300px;
+            min-height: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #qr-code {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Share Actions */
+        .actions-section h3 {
+            margin-bottom: 1.5rem;
+            color: var(--text-dark);
+        }
+
+        .actions-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-action {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.625rem;
+            padding: 0.75rem 1.5rem;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            border: none;
+            font-size: 1rem;
+            text-decoration: none;
+        }
+
+        .btn-download {
+            background: var(--text-dark);
+            color: var(--white);
+        }
+
+        .btn-whatsapp {
+            background: #25D366;
+            color: var(--white);
+        }
+
+        .btn-email {
+            background: #EA4335;
+            color: var(--white);
+        }
+
+        .btn-action:hover {
+            transform: translateY(-3px);
+            filter: brightness(110%);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            border: 4px solid rgba(99, 102, 241, 0.1);
+            border-left-color: var(--primary);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+
+        /* Instructions */
+        .instructions {
+            background: #f8fafc;
+            border-radius: var(--radius);
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .instructions h3 {
+            margin-bottom: 1rem;
+        }
+
+        .instructions ol {
+            padding-left: 1.5rem;
+            color: var(--text-gray);
+        }
+
+        .instructions li {
+            margin-bottom: 0.5rem;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            color: var(--text-gray);
+            font-size: 0.875rem;
+            margin-top: auto;
+        }
+
+        /* Responsive Design */
+        @media screen and (max-width: 768px) {
+            .container {
+                padding: 1.5rem;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            .options-grid {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+
+            .radio-group {
+                justify-content: flex-start;
+            }
+
+            .radio-btn span {
+                padding: 0.75rem 1.25rem;
+                /* Larger touch target */
+                font-size: 1rem;
+            }
+        }
+
+        @media screen and (max-width: 480px) {
+            body {
+                padding: 1rem 0.5rem;
+            }
+
+            .container {
+                border-radius: 12px;
+                padding: 1.25rem;
+            }
+
+            h1 {
+                font-size: 1.75rem;
+            }
+
+            .actions-buttons {
+                flex-direction: column;
+                width: 100%;
+            }
+
+            .btn-action {
+                width: 100%;
+                padding: 1rem;
+            }
+
+            input[type="text"] {
+                font-size: 16px;
+                /* Prevent zoom on iOS */
+            }
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse-border {
+            0% {
+                box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.7);
+            }
+
+            70% {
+                box-shadow: 0 0 0 10px rgba(99, 102, 241, 0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(99, 102, 241, 0);
+            }
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .checkmark-anim {
+            display: inline-block;
+            animation: zoomIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes zoomIn {
+            from {
+                transform: scale(0);
+                opacity: 0;
+            }
+
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        /* Utils */
+        .hidden {
+            display: none !important;
+        }
+
+        .success-text {
+            color: var(--success);
+            font-weight: bold;
+            margin-left: 0.5rem;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>Juanma QRGen Pro</h1>
+        <p class="subtitle">Crea códigos QR de alta calidad en segundos. Personaliza el tamaño, descarga en PNG o SVG, y
+            comparte fácilmente por WhatsApp o correo electrónico.</p>
+        <span class="badge">100% Gratuito • Sin Registro • Procesamiento Local</span>
+    </header>
+
+    <main class="container">
+        <!-- Input Section -->
+        <section class="input-section">
+            <label for="urlInput">Enlace para el código QR</label>
+            <div class="input-wrapper">
+                <input type="text" id="urlInput" placeholder="Pega tu enlace aquí (ej: https://tusitio.com)"
+                    value="https://ejemplo.com">
+            </div>
+        </section>
+
+        <!-- Configuration Options -->
+        <section class="options-grid">
+            <!-- Size Selection -->
+            <div class="option-group">
+                <h3>📏 Tamaño</h3>
+                <div class="radio-group">
+                    <label class="radio-btn">
+                        <input type="radio" name="size" value="200">
+                        <span>Pequeño</span>
+                    </label>
+                    <label class="radio-btn">
+                        <input type="radio" name="size" value="300" checked>
+                        <span>Mediano</span>
+                    </label>
+                    <label class="radio-btn">
+                        <input type="radio" name="size" value="400">
+                        <span>Grande</span>
+                    </label>
+                    <label class="radio-btn">
+                        <input type="radio" name="size" value="600">
+                        <span>Extra Grande</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Format Selection -->
+            <div class="option-group">
+                <h3>💾 Formato</h3>
+                <div class="radio-group">
+                    <label class="radio-btn">
+                        <input type="radio" name="format" value="png" checked>
+                        <span>PNG</span>
+                    </label>
+                    <label class="radio-btn">
+                        <input type="radio" name="format" value="svg">
+                        <span>SVG</span>
+                    </label>
+                </div>
+            </div>
+        </section>
+
+        <!-- Generate Action -->
+        <button id="btnGenerate" class="btn-generate">
+            <span>✨ Generar código QR</span>
+        </button>
+
+        <!-- Result Section (Hidden by default) -->
+        <section id="resultSection" class="result-section">
+            <h2>¡Tu Código QR está listo!</h2>
+            <br>
+            <div id="loading" class="spinner hidden" style="margin: 0 auto;"></div>
+
+            <div class="qr-preview-container">
+                <p id="placeholder-text" style="color: #9ca3af;">Tu código QR aparecerá aquí</p>
+                <div id="qr-code"></div>
+            </div>
+
+            <div id="actionsContainer" class="actions-section hidden">
+                <h3>¿Qué quieres hacer con tu código QR?</h3>
+                <div class="actions-buttons">
+                    <button id="btnDownload" class="btn-action btn-download">
+                        ⬇️ Descargar
+                    </button>
+                    <button id="btnWhatsapp" class="btn-action btn-whatsapp">
+                        📱 WhatsApp
+                    </button>
+                    <button id="btnEmail" class="btn-action btn-email">
+                        ✉️ Correo
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Instructions -->
+    <section class="container instructions">
+        <h3>📝 Cómo usar Juanma QRGen Pro</h3>
+        <ol>
+            <li>Ingresa o pega tu enlace en el campo de texto.</li>
+            <li>Selecciona el tamaño deseado para tu código QR.</li>
+            <li>Elige entre formato PNG (imagen) o SVG (vectorial).</li>
+            <li>¡Haz clic en "Generar código QR" y listo!</li>
+        </ol>
+        <p style="margin-top: 1rem; font-size: 0.9rem; color: #6b7280;">
+            🔒 <strong>Privacidad garantizada:</strong> Todos los códigos QR se generan completamente en tu dispositivo.
+            No almacenamos ni enviamos tus datos a ningún servidor.
+        </p>
+    </section>
+
+    <footer>
+        <p>Juanma QRGen Pro © 2026 - Generador de Códigos QR gratuito y seguro</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Check library load
+            if (typeof QRCodeStyling === 'undefined') {
+                console.error('La librería QRCodeStyling no se ha cargado correctamente.');
+                alert('Error crítico: No se pudo cargar la librería de generación de QR. Por favor verifica tu conexión a internet y recarga la página.');
+                return;
+            }
+
+            // Elements
+            const urlInput = document.getElementById('urlInput');
+            const btnGenerate = document.getElementById('btnGenerate');
+            const resultSection = document.getElementById('resultSection');
+            const qrCodeContainer = document.getElementById('qr-code');
+            const loading = document.getElementById('loading');
+            const placeholderText = document.getElementById('placeholder-text');
+            const actionsContainer = document.getElementById('actionsContainer');
+            const btnDownload = document.getElementById('btnDownload');
+            const btnWhatsapp = document.getElementById('btnWhatsapp');
+            const btnEmail = document.getElementById('btnEmail');
+
+            // Default Text Handling
+            const defaultText = "https://ejemplo.com";
+
+            // Initialization
+            let qrCode = new QRCodeStyling({
+                width: 300,
+                height: 300,
+                type: "png",
+                data: defaultText,
+                image: "",
+                dotsOptions: {
+                    color: "#000000",
+                    type: "rounded"
+                },
+                backgroundOptions: {
+                    color: "#ffffff",
+                },
+                imageOptions: {
+                    crossOrigin: "anonymous",
+                    margin: 20
+                }
+            });
+
+            urlInput.addEventListener('focus', () => {
+                if (urlInput.value === defaultText) {
+                    urlInput.value = '';
+                }
+            });
+
+            urlInput.addEventListener('blur', () => {
+                if (urlInput.value.trim() === '') {
+                    urlInput.value = defaultText;
+                }
+            });
+
+            urlInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    generateQR();
+                }
+            });
+
+            // State
+            let currentFormat = 'png';
+            let currentSize = 300;
+            let generatedUrl = '';
+
+            // Generate Function
+            btnGenerate.addEventListener('click', generateQR);
+
+            async function generateQR() {
+                let url = urlInput.value.trim();
+
+                // Validate URL
+                if (!url || url === defaultText) {
+                    alert('Por favor ingresa una URL válida');
+                    return;
+                }
+
+                if (!url.startsWith('http://') && !url.startsWith('https://')) {
+                    url = 'https://' + url;
+                    urlInput.value = url; // Update input with corrected URL
+                }
+
+                generatedUrl = url;
+
+                // Get Options
+                currentSize = parseInt(document.querySelector('input[name="size"]:checked').value);
+                currentFormat = document.querySelector('input[name="format"]:checked').value;
+
+                // UI Loading State
+                btnGenerate.disabled = true;
+                btnGenerate.innerHTML = '⏳ Generando...';
+                resultSection.classList.add('active');
+
+                // Reset View
+                qrCodeContainer.innerHTML = '';
+                placeholderText.classList.add('hidden');
+                actionsContainer.classList.add('hidden');
+                loading.classList.remove('hidden');
+
+                // Simulate processing delay for visual feedback
+                setTimeout(async () => {
+                    try {
+                        // Update QR Code Options
+                        qrCode.update({
+                            width: currentSize,
+                            height: currentSize,
+                            data: url,
+                            type: currentFormat === 'png' ? 'canvas' : 'svg' // Render type
+                        });
+
+                        // Render
+                        qrCode.append(qrCodeContainer);
+
+                        // Show Actions
+                        loading.classList.add('hidden');
+                        actionsContainer.classList.remove('hidden');
+
+                        // Scroll to result
+                        resultSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+                    } catch (err) {
+                        console.error(err);
+                        alert('Error al generar el código QR. Inténtalo de nuevo.');
+                        placeholderText.classList.remove('hidden');
+                    } finally {
+                        btnGenerate.disabled = false;
+                        btnGenerate.innerHTML = '✨ Generar código QR';
+                    }
+                }, 600);
+            }
+
+            // Download Handler
+            btnDownload.addEventListener('click', async () => {
+                const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+                const filename = `qr-code-${timestamp}`;
+
+                // Re-update to ensure correct download format
+                /* 
+                   Note: qr-code-styling download method uses the 'extension' parameter
+                   to determine format, but internal state might need 'type' set correctly.
+                   We set 'type' (render method) in generateQR. 
+                   Here we just call download.
+                */
+
+                try {
+                    await qrCode.download({
+                        name: filename,
+                        extension: currentFormat // 'png' or 'svg'
+                    });
+                    showSuccessFeedback(btnDownload, '⬇️ Descargar');
+                } catch (err) {
+                    console.error("Error downloading:", err);
+                    alert("Error al descargar la imagen.");
+                }
+            });
+
+            // Share Handlers
+            btnWhatsapp.addEventListener('click', () => {
+                const text = `¡Mira este código QR que generé! ${generatedUrl}`;
+                const waUrl = `https://wa.me/?text=${encodeURIComponent(text)}`;
+                window.open(waUrl, '_blank');
+                showSuccessFeedback(btnWhatsapp, '📱 WhatsApp');
+            });
+
+            btnEmail.addEventListener('click', () => {
+                const subject = "Te comparto un código QR";
+                const body = `Hola,\n\nHe generado un código QR para el siguiente enlace: ${generatedUrl}\n\n¡Espero que te sirva!`;
+                const mailtoUrl = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+                window.location.href = mailtoUrl;
+                showSuccessFeedback(btnEmail, '✉️ Correo');
+            });
+
+            function showSuccessFeedback(btn, originalText) {
+                const originalHtml = btn.innerHTML;
+                btn.innerHTML = `<span class="checkmark-anim">✓</span> Enviado`;
+                btn.classList.add('success-btn');
+
+                setTimeout(() => {
+                    btn.innerHTML = originalHtml;
+                    btn.classList.remove('success-btn');
+                }, 2000);
+            }
+        });
+    </script>
+</body>
+
+</html>
